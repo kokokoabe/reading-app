@@ -1,0 +1,43 @@
+project: reading-app_PJ
+updated_at: "2026-01-24"
+mode: "並走ライト（週2コマ目安：主PJ 1コマ + 実験枠 0〜1コマ）"
+
+current_phase: "Phase 2"
+current_goal: "Batch（日次集計スナップショットJob）をJDBCで実装し、冪等性とTx境界を仕様として固定する"
+
+last_done:
+  - "DB/SQL: Query2（本詳細）の3本分割方針が固定された"
+  - "seed前提（authors/books/tags/books_tags/reviews）が固定された"
+
+next_actions:
+  - "Phase2 Batch: daily_book_stats のDDLと冪等性方針（UPSERT or delete-insert）を docs に確定する"
+  - "Phase2 Batch: Job/Serviceの単体テスト（正常/入力不正）を最小2本作成する"
+  - "Phase2 Batch: 1回目実行→2回目実行でも同一結果（冪等）を確認する"
+
+open_questions:
+  - "冪等性戦略をUPSERTにするかdelete-insertにするか（最初はdelete-insert推奨）"
+  - "avg_rating の型・丸め（例: numeric(3,2)）をどうするか"
+
+risks:
+  - "docs更新を省略すると仕様剥離が即発生する"
+  - "Tx境界が曖昧だとバッチ運用の学びが薄くなる"
+
+artifacts:
+  db:
+    schema: "docs/10_db_and_query2.md"
+    seed: "docs/10_db_and_query2.md"
+    queries: ["Query2: parent+tags+reviews（3本分割）"]
+  backend:
+    endpoints: []
+    tests: ["job/service-unit（Phase2で追加予定）"]
+  frontend:
+    ui_stack: "vanilla-or-react"
+    pages: ["list", "detail", "create"]
+  devops:
+    git: "in-progress"
+    ci: "todo"
+    docker: "todo"
+    k8s: "todo"
+  iceberg_lab:
+    stack: ["PostgreSQL", "DuckDB", "Parquet(optional)"]
+    notes: ["docs/lab/A4-1pager.md（予定）"]

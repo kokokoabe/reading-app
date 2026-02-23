@@ -1,0 +1,3 @@
+SELECT COUNT(*) FROM authors;
+SELECT COUNT(*) FROM books;
+SELECT COUNT(*) FROM reviews;
