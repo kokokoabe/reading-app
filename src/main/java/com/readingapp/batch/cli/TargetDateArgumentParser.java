@@ -1,6 +1,8 @@
 package com.readingapp.batch.cli;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeParseException;
 
 public class TargetDateArgumentParser {
     
@@ -14,26 +16,34 @@ public class TargetDateArgumentParser {
      * - 日付として妥当（存在する日付）
      * - 未来日NG（Asia/Tokyoの今日より後はNG）
      */
-    
     public LocalDate parse(String[] args) {
-        // TODO 1: argsがnull/長さが1以外なら入力不正として例外
-        // throw new InvalidArgumentException("...", USAGE);
         if (args == null || args.length != 1) {
             throw new IllegalArgumentException("引数が不正です" + "\n" + USAGE);
-        } 
+        }
 
-        // TODO 2: args[0] が "--targetDate=YYYY-MM-DD" の形かチェック
-        // 例: 正規表現 or startsWith + 長さチェック
-        // 失敗したら例外
-        if (args[0] == null || !args[0].startsWith()
-        
+        String arg = args[0];
+        String prefix = "--targetDate=";
+        if (arg == null || !arg.startsWith(prefix)) {
+            throw new IllegalArgumentException("引数が不正です" + "\n" + USAGE);
+        }
 
-        // TODO 3: YYYY-MM-DD 部分を LocalDate に変換
-        // 失敗（DateTimeParseException 等）したら例外
+        String datePart = arg.substring(prefix.length());
+        if (!datePart.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            throw new IllegalArgumentException("引数が不正です" + "\n" + USAGE);
+        }
 
-        // TODO 4: Tokyo基準の今日を取得し、未来日なら例外
+        LocalDate targetDate;
+        try {
+            targetDate = LocalDate.parse(datePart);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("引数が不正です" + "\n" + USAGE, e);
+        }
 
-        // TODO 5: 正常なら targetDate を return
-        return null; // 仮。最後に消す
+        LocalDate todayTokyo = LocalDate.now(ZoneId.of("Asia/Tokyo"));
+        if (targetDate.isAfter(todayTokyo)) {
+            throw new IllegalArgumentException("引数が不正です" + "\n" + USAGE);
+        }
+
+        return targetDate;
     }
 }
